@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "course_id": "100",
+  "course_name": "CLI 离线演示（人工测试数据）",
+  "base_url": "https://canvas.example.test",
+  "fetched_at": "2025-01-01T00:00:00+00:00",
+  "files": [],
+  "warnings": [],
+  "assignments": [
+    {
+      "id": "1001", "title": "数学基础 · 演示",
+      "url": "https://canvas.example.test/courses/100/assignments/1001", "due_at": "2025-01-07T23:59:00+08:00",
+      "description": "<p>以下题目仅用于展示文档格式。</p>",
+      "attachments": [], "quiz_id": "2001", "expected_questions": 1,
+      "question_status": "available",
+      "questions": [{"id": "1", "position": 1, "type": "multiple_choice_question",
+        "body": "<p>半径为 2 的圆面积是多少？</p><p><img class=\"equation_image\" alt=\"A=\\pi r^2\"></p>",
+        "answers": ["4π", "2π", "8π", "16π"]}]
+    },
+    {
+      "id": "1002", "title": "未取得题目的测验 · 演示",
+      "url": "https://canvas.example.test/courses/100/assignments/1002", "description": "<p>演示缺失提示。</p>",
+      "attachments": [], "quiz_id": "2002", "expected_questions": 10,
+      "question_status": "unavailable", "question_note": "示例：当前账号无权读取此资源",
+      "questions": []
+    }
+  ]
+}
