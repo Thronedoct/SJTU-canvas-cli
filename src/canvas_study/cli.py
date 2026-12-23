@@ -228,7 +228,7 @@ def sync(
     dry_run: bool = typer.Option(False, help="只查看待下载项，不写入课程目录"),
     all_files: bool = typer.Option(False, help="包含压缩包、视频和安装程序等全部文件"),
     review: bool = typer.Option(False, help="显式启用额外的 Markdown 复习导出"),
-    questions: bool = typer.Option(False, help="在快照中额外抓取测验题目"),
+    questions: bool = typer.Option(False, help="读取测验题目及可见的标答、个人选择和正误"),
 ):
     """同步单元课件和作业附件；默认跳过视频、压缩包、安装程序。"""
     cid, directory = resolve(course, output)
@@ -261,6 +261,8 @@ def sync(
                 if review:
                     review_result = review_exporter()(catalog, directory)
     counts = dict(Counter(r["status"] for r in results))
+    question_count = sum(len(doc["questions"]) for doc in catalog["assignments"])
+    key_count = sum(doc.get("answer_key_count", 0) for doc in catalog["assignments"])
     partial = bool(
         catalog["warnings"]
         or counts.get("failed")
@@ -272,6 +274,8 @@ def sync(
         "output": str(directory),
         "dry_run": dry_run,
         "counts": counts,
+        "question_count": question_count,
+        "answer_key_count": key_count,
         "files": results,
         "review": review_result,
         "warnings": catalog["warnings"],
@@ -280,6 +284,7 @@ def sync(
     emit(
         data,
         f"{'预览' if dry_run else '同步'}完成：{counts}\n目录：{directory}"
+        + (f"\n已取得 {question_count} 道题，其中 {key_count} 道有 Canvas 标答。" if question_count else "")
         + (f"\n题集：{review_result['path']}" if review_result else "")
         + ("\n有未完成项目，请查看 JSON warnings 和 .canvas/last-run.json。" if partial else ""),
     )

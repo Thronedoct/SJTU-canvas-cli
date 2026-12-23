@@ -114,13 +114,19 @@ def discover(client, course_id: str, *, questions: bool = False) -> dict:
             doc["question_status"] = "not_requested"
             if questions:
                 result = fetch_questions(
-                    client, course_id, quiz_id, html_url=doc["url"], expected=doc["expected_questions"]
+                    client,
+                    course_id,
+                    quiz_id,
+                    html_url=quiz.get("html_url") or doc["url"],
+                    expected=doc["expected_questions"],
                 )
+                doc["answer_key_count"] = result["answer_key_count"]
                 doc["questions"] = [
                     {
                         "id": str(q["id"]),
                         "position": q.get("position", i),
                         "type": q.get("question_type", ""),
+                        **({"result": q["result"]} if "result" in q else {}),
                         "body": clean_html(q.get("question_text", ""), client.base),
                         "answers": [
                             clean_html(

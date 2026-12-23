@@ -45,6 +45,19 @@ def markdown(html: str, local_files: dict[str, str] | None = None) -> str:
     return result.strip()
 
 
+def format_result(result: dict) -> str:
+    """Labels refer to the order in this export, not the shuffled Canvas page."""
+
+    def labels(indices):
+        return "、".join(chr(65 + i) if i < 26 else str(i + 1) for i in indices or []) or "未显示"
+
+    verdict = {True: "正确", False: "错误", None: "未显示"}[result["is_correct"]]
+    return (
+        f"Canvas 标答 **{labels(result['correct_indices'])}** · "
+        f"我的选择 **{labels(result['selected_indices'])}** · 判定 **{verdict}**"
+    )
+
+
 def pdf_text(path: Path) -> tuple[str, list[str]]:
     sections, warnings = [], []
     reader = PdfReader(path)
@@ -133,6 +146,8 @@ def generate_review(catalog: dict, root: Path, *, output: Path | None = None, ht
                     label = chr(64 + n) if n <= 26 else str(n)
                     lines += [f"- **{label}.** " + markdown(answer, local)]
                 lines.append("")
+                if question.get("result"):
+                    lines += ["> " + format_result(question["result"]), ""]
                 count += 1
         for fid in doc.get("attachments", []):
             path = local_paths.get(fid)

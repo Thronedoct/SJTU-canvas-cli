@@ -65,7 +65,7 @@ def register(app, *, get_client, course_id, emit, guarded):
     def assignment_fetch(
         course: str,
         assignment_id: str,
-        questions: bool = typer.Option(False, help="额外读取可访问的测验题目"),
+        questions: bool = typer.Option(False, help="读取测验题目及可见的标答、个人选择和正误"),
         submission: bool = typer.Option(False, help="额外读取自己的提交记录"),
         output: Path | None = typer.Option(None, "--output", "-o"),
     ):
@@ -107,7 +107,7 @@ def register(app, *, get_client, course_id, emit, guarded):
     @groups["quizzes"].command("questions")
     @guarded
     def quiz_questions(course: str, quiz_id: str, output: Path | None = typer.Option(None, "--output", "-o")):
-        """读取已完成尝试中的题目；保留 API 结构，标明来源及缺失。"""
+        """读取已完成的测验题目及可见的标答、个人选择和正误。"""
         with get_client() as c:
             cid = course_id(course)
             quiz = c.get(resource_path(cid, "quizzes", quiz_id))

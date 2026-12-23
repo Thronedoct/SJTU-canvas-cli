@@ -52,7 +52,7 @@ $outputPath = Read-Host '文件保存路径（含文件名）'
 | 作业附件 | `assignments attachments COURSE ID` | 说明中引用的 Canvas 文件元数据 |
 | 我的提交 | `assignments submission COURSE ID` | 当前账号的提交状态、成绩等服务端返回信息 |
 | 测验 | `quizzes list/get COURSE [ID]` | 列表或详情 |
-| 题目 | `quizzes questions COURSE ID` | 已完成尝试的题目、选项及原始字段，注明来源与完整性 |
+| 题目 | `quizzes questions COURSE ID` | 已完成测验的题目、选项及可见的标答、个人选择和正误 |
 | 文件 | `files list COURSE` / `files get ID` | 文件列表或元数据 |
 | 文件下载 | `files download ID --output PATH` | 下载单个文件并校验 |
 | 单元 | `modules list/get COURSE [ID]` | 单元列表或详情 |
@@ -96,7 +96,15 @@ $recordingId = Read-Host '从视频列表选择录像 ID'
 
 stdout 输出 `{"ok":true,"data":...}`。`list/get` 的 `data` 保留 Canvas 原始字段和 HTML，保持 `id`、`description`、`due_at` 等 API 命名，不为某个应用裁剪字段。`--output` 文件仅保存 `data`，可直接由 Python / PowerShell / jq 读取。进度与人类提示写入 stderr。
 
-`fetch` 返回 `{assignment, attachments, questions, submission, partial, warnings}`。未请求的可选项为 `null`。题目 API 成功时保留原始题目对象；使用可见结果 HTML 回退时，`source=result_html`，仅包含实际读到的字段，不伪造 API 中的评分数据。获取受账户权限和发布状态限制。
+`fetch` 返回 `{assignment, attachments, questions, submission, partial, warnings}`。未请求的可选项为 `null`。题目 API 成功时保留原始字段。若只能从结果页取得题目，题目集标为 `source=result_html`。
+
+### 已评分测验
+
+用 `login --browser` 登录后，`quizzes questions`、`assignments fetch --questions` 和 `sync --questions` 会自动读取当前账号可见的经典测验结果页。支持单选、判断和多选题。只使用 GET 请求，不会开始或提交测验。仅使用 API Token 时仍可读取有权限的题目，但无法补充网页判分信息。
+
+有可见反馈时，每道题增加 `result`。其中 `source` 为 `result_html`，`correct_indices` 和 `selected_indices` 分别列出标答和个人选择在该题 `answers` 中的下标，从 0 开始。`is_correct` 记录 Canvas 的正误判定。无法确认的字段为 `null`。同一道题的网页和 API 选项可能乱序，程序按题目和选项 ID 匹配，匹配失败时保留原题并省略 `result`。
+
+`answer_key_count` 表示取得标答的题数。`partial` 仍按题目等原有资源的完整性计算，教师隐藏标答不会导致题目下载失败。导出前请注意，快照和复习文档可能包含个人作答记录。
 
 退出码：`0` 完成；`2` 参数、认证或网络等错误；`3` 已取得部分结果但有缺失；`130` 用户中断。部分成功仍输出取得的数据，调用方可检查 `partial` 与 `warnings`。
 
